@@ -59,8 +59,6 @@ def plot_conf_matrix(model, X, y, title):
 
     return fig
 
-#  LOAD DATA 
-
 df = pd.read_csv("src/vanet_malicious_nodes.csv")
 
 xgb_model = joblib.load("saved_models/xgb_model.pkl")
@@ -86,7 +84,6 @@ if option == "EDA":
 
     st.header("📊 Exploratory Data Analysis")
 
-    # Target Distribution
     st.subheader("Target Distribution")
     fig1, ax1 = plt.subplots(figsize=(4,3))
     sns.countplot(x='is_malicious', data=df, ax=ax1)
@@ -96,7 +93,7 @@ if option == "EDA":
     # Correlation Heatmap
     st.subheader("Correlation Heatmap")
     corr_df = df.drop(columns=['node_id'])
-    fig2, ax2 = plt.subplots(figsize=(10, 6))  # bigger width
+    fig2, ax2 = plt.subplots(figsize=(10, 6)) 
     sns.heatmap(
     corr_df.corr(),
     cmap="coolwarm",
@@ -108,7 +105,6 @@ if option == "EDA":
     plt.tight_layout()
     st.pyplot(fig2, use_container_width=True)
 
-    # Attack Activity
     st.subheader("Attack Activity")
     attack_cols = [
         'false_packet_injection',
@@ -123,7 +119,6 @@ if option == "EDA":
     plt.tight_layout()
     st.pyplot(fig3, use_container_width=True)
 
-    # Node Positions
     st.subheader("Node Positions")
     fig4, ax4 = plt.subplots(figsize=(5,4))
     ax4.scatter(
@@ -131,8 +126,8 @@ if option == "EDA":
         df['position_y'],
         c=df['is_malicious'],
         cmap='coolwarm',
-        alpha=0.5,          # transparency (IMPORTANT)
-        s=10                # smaller dots
+        alpha=0.5,      
+        s=10                
     )
     ax4.set_xlabel("X Position")
     ax4.set_ylabel("Y Position")
@@ -159,7 +154,6 @@ if option == "EDA":
         st.pyplot(plot_roc(lr_model, X_scaled, y, "Logistic Regression ROC"),
                   use_container_width=True)
 
-    # Confusion Matrix
     st.subheader("Confusion Matrix")
 
     col1, col2 = st.columns(2)
@@ -172,7 +166,6 @@ if option == "EDA":
         st.pyplot(plot_conf_matrix(lr_model, X_scaled, y, "Logistic Regression"),
                   use_container_width=True)
 
-    # Feature Importance
     st.subheader("Feature Importance (XGBoost)")
     st.markdown("Top features driving prediction are attack-related indicators.")
 
@@ -180,9 +173,6 @@ if option == "EDA":
 
     if fig_imp:
         st.pyplot(fig_imp, use_container_width=True)
-
-#  MANUAL 
-
 #  MANUAL 
 
 elif option == "Manual Prediction":
@@ -202,14 +192,10 @@ elif option == "Manual Prediction":
     position_y = st.number_input("Position Y", value=0.0)
 
     if st.button("Predict"):
-
-        # Step 1: Create full feature dictionary with ALL columns
         input_dict = {}
 
         for col in feature_cols:
             input_dict[col] = df[col].mean()   # default = average
-
-        # Step 2: Override with user inputs
         input_dict.update({
             'packet_drop_ratio': packet_drop_ratio,
             'latency': latency,
@@ -222,20 +208,16 @@ elif option == "Manual Prediction":
             'position_y': position_y
         })
 
-        # Step 3: Create dataframe in correct order
         features = pd.DataFrame([input_dict])[feature_cols]
-
-        # Step 4: Scale
         features_scaled = scaler.transform(features)
 
-        # Predictions
         xgb_pred = xgb_model.predict(features_scaled)[0]
         xgb_prob = xgb_model.predict_proba(features_scaled)[0][1]
 
         lr_pred = lr_model.predict(features_scaled)[0]
         lr_prob = lr_model.predict_proba(features_scaled)[0][1]
 
-        # Correct confidence
+        #confidence
         xgb_conf = xgb_prob if xgb_pred == 1 else 1 - xgb_prob
         lr_conf = lr_prob if lr_pred == 1 else 1 - lr_prob
 
@@ -252,6 +234,7 @@ elif option == "Manual Prediction":
             st.write("### Logistic Regression")
             st.write("Malicious" if lr_pred == 1 else "Normal")
             st.write(f"Confidence: {lr_conf:.2f}")
+
 #  RANDOM DEMO 
 
 elif option == "Random Demo":
@@ -270,14 +253,12 @@ elif option == "Random Demo":
 
         X_scaled = scaler.transform(X_sample)
 
-        # Predictions
         xgb_pred = xgb_model.predict(X_scaled)[0]
         xgb_prob = xgb_model.predict_proba(X_scaled)[0][1]
 
         lr_pred = lr_model.predict(X_scaled)[0]
         lr_prob = lr_model.predict_proba(X_scaled)[0][1]
 
-        # Correct confidence
         xgb_conf = xgb_prob if xgb_pred == 1 else 1 - xgb_prob
         lr_conf = lr_prob if lr_pred == 1 else 1 - lr_prob
 
@@ -299,7 +280,6 @@ elif option == "Random Demo":
             st.write("Malicious" if lr_pred == 1 else "Normal")
             st.write(f"Confidence: {lr_conf:.2f}")
 
-        # Validation
         st.subheader("Validation")
 
         if xgb_pred == y_actual:
